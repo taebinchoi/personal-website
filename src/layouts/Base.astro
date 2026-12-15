@@ -43,6 +43,17 @@ const updated = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year:
   {site.verify.naver && <meta name="naver-site-verification" content={site.verify.naver} />}
   <script is:inline>
     try { if (localStorage.getItem('lang') === 'en') document.documentElement.dataset.lang = 'en'; } catch (e) {}
+    // 전환으로 들어온 페이지는 띠가 덮는 0.3초만큼 첫 등장 모션을 늦춰, 띠가 걷힐 때 시작되게 함 (이전과 같은 타이밍)
+    addEventListener('pagereveal', function (e) {
+      if (!e.viewTransition) return;
+      var n = 0;
+      document.getAnimations().forEach(function (a) {
+        var t = a.effect && a.effect.getTiming();
+        if (!t || t.iterations === Infinity) return;
+        a.effect.updateTiming({ delay: (t.delay || 0) + 300 }); n++;
+      });
+      window.__vtShifted = n;
+    });
   </script>
 </head>
 <body>

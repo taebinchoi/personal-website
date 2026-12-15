@@ -119,9 +119,9 @@ html:not([data-lang='en']) .when-en, html[data-lang='en'] .when-ko { display: no
   @view-transition { navigation: auto; }
 }
 ::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: vt-reveal .64s var(--ease-io) both; }
+::view-transition-new(root) { animation: vt-reveal .75s var(--ease-io) both; }
 ::view-transition-group(wipe) { animation: none; }
 ::view-transition-old(wipe) { display: none; }
-::view-transition-new(wipe) { animation: vt-band .64s var(--ease-io) both; }
+::view-transition-new(wipe) { animation: vt-band .75s var(--ease-io) both; }
 @keyframes vt-band { 0% { transform: translateX(-101%); } 40% { transform: none; } 100% { transform: translateX(101%); } }
 @keyframes vt-reveal { 0%, 40% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0); } }
