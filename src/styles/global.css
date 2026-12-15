@@ -112,16 +112,3 @@ html:not([data-lang='en']) .when-en, html[data-lang='en'] .when-ko { display: no
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-
-/* 페이지 전환: 색 띠가 덮고 지나가며 새 페이지가 드러남.
-   브라우저가 다음 페이지 준비가 끝나는 즉시 재생하므로 별도 대기 없음 */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-}
-::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: vt-reveal .75s var(--ease-io) both; }
-::view-transition-group(wipe) { animation: none; }
-::view-transition-old(wipe) { display: none; }
-::view-transition-new(wipe) { animation: vt-band .75s var(--ease-io) both; }
-@keyframes vt-band { 0% { transform: translateX(-101%); } 40% { transform: none; } 100% { transform: translateX(101%); } }
-@keyframes vt-reveal { 0%, 40% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0); } }
