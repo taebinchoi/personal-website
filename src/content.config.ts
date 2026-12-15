@@ -33,7 +33,8 @@ const itemFields = ({ image }: { image: () => any }) =>
         .optional(),
       cover: z.object({ src: image(), alt: z.string() }).optional(),
       // wide: true 이면 한 줄 전체를 차지해요
-      gallery: z.array(z.object({ src: image(), alt: z.string(), wide: z.boolean().default(false) })).default([]),
+      // caption/credit: 사진 아래 작은 라벨 (전시 작품 캡션처럼 짧게)
+      gallery: z.array(z.object({ src: image(), alt: z.string(), wide: z.boolean().default(false), caption: z.string().optional(), credit: z.string().optional() })).default([]),
       links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
     });
 
