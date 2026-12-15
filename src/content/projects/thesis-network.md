@@ -24,7 +24,7 @@ cover:
   src: ./thesis-network/modularity.jpg
   alt: 학술지 네트워크를 ForceAtlas 2로 배치하고 모듈성 군집별 색으로 나눈 그래프. 매개 중심성 상위 학술지 이름이 표시되어 있다.
 gallery:
-  - src: ./thesis-network/gephi-core.jpg
+  - src: ./thesis-network/gephi-core2.jpg
     alt: 과제 당시 Gephi에서 ForceAtlas 2로 풀어 놓고 군집별 색을 입힌 학술지 네트워크
     caption: ForceAtlas 2, Modularity
     credit: Gephi, 2024
