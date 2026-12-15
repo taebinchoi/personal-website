@@ -24,13 +24,22 @@ cover:
   src: ./thesis-network/modularity.jpg
   alt: 학술지 네트워크를 ForceAtlas 2로 배치하고 모듈성 군집별 색으로 나눈 그래프. 매개 중심성 상위 학술지 이름이 표시되어 있다.
 gallery:
+  - src: ./thesis-network/gephi-fa2.jpg
+    alt: 과제 당시 Gephi에서 ForceAtlas 2로 풀어 놓고 군집별 색을 입힌 학술지 네트워크
+    caption: ForceAtlas 2, Modularity
+    credit: Gephi, 2024
   - src: ./thesis-network/betweenness.jpg
-    alt: 같은 배치에서 매개 중심성 상위 10개 학술지와 그 사이 연결만 강조한 그래프
-    wide: true
+    alt: 매개 중심성 상위 10개 학술지와 그 사이 연결만 강조한 네트워크
+    caption: Betweenness Centrality, Top 10
+    credit: NetworkX
   - src: ./thesis-network/kamada.jpg
     alt: Kamada-Kawai 레이아웃으로 그린 같은 네트워크
+    caption: Kamada-Kawai Layout
+    credit: NetworkX
   - src: ./thesis-network/circular.jpg
     alt: Circular 레이아웃으로 그리고 중심 학술지 사이 연결만 강조한 같은 네트워크
+    caption: Circular Layout, Core Journals
+    credit: NetworkX
 ---
 
 논문 서지 데이터 2,884건을 네트워크로 바꿔, 표로만 보던 데이터를 눈으로 읽을 수 있는 구조로 시각화해 본 개인 과제이다. 학술지 228개를 노드로, 두 학술지에 모두 논문을 실은 공통 저자를 엣지로 두었다.

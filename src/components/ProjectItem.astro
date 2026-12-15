@@ -80,7 +80,12 @@ const bilingual = enParas.length > 0;
         <div class="gallery">
           {d.gallery.map((g) => (
             <figure class={g.wide ? 'shot wide' : 'shot'}>
-              <Image src={g.src} alt={g.alt} decoding="async" fetchpriority="low" widths={[480, 800, 1200, 1600, 2200]} sizes={g.wide ? '(min-width: 900px) min(1680px, calc(100vw - 340px)), 100vw' : '(min-width: 900px) 40vw, 100vw'} loading="lazy" />
+              <div class="frame">
+                <Image src={g.src} alt={g.alt} decoding="async" fetchpriority="low" widths={[480, 800, 1200, 1600, 2200]} sizes={g.wide ? '(min-width: 900px) min(1680px, calc(100vw - 340px)), 100vw' : '(min-width: 900px) 40vw, 100vw'} loading="lazy" />
+              </div>
+              {g.caption && (
+                <figcaption><span class="cap">{g.caption}</span>{g.credit && <span class="credit">{g.credit}</span>}</figcaption>
+              )}
             </figure>
           ))}
         </div>
@@ -153,7 +158,7 @@ const bilingual = enParas.length > 0;
   @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 
   .gallery {
-    margin-top: 40px; display: grid; gap: 16px; align-items: start;
+    margin-top: 40px; display: grid; gap: clamp(24px, 2.6vw, 36px) 16px; align-items: start;
     grid-template-columns: minmax(0, 1fr);
   }
   @media (min-width: 700px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -161,11 +166,15 @@ const bilingual = enParas.length > 0;
   .shot.wide { grid-column: 1 / -1; }
   .shot :global(img) { width: 100%; height: auto; }
   /* 크기가 다른 화면 캡처는 같은 크기의 바탕 위에 잘리지 않게 놓아 줄을 맞춰요 */
-  .shot:not(.wide) {
+  .shot:not(.wide) .frame {
     aspect-ratio: 4 / 3; background: var(--surface); padding: clamp(14px, 2vw, 28px);
     display: flex; align-items: center; justify-content: center;
   }
   .shot:not(.wide) :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  /* 전시 작품 캡션처럼: 제목 한 줄 + 흐린 작은 글씨 */
+  .shot figcaption { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: var(--fs-s); line-height: 1.4; }
+  .shot .cap { color: var(--fg-2); font-weight: 700; }
+  .shot .credit { color: var(--fg-4); }
 </style>
 
 <script>
