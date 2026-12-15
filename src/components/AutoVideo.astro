@@ -55,7 +55,9 @@ const { src, srcMobile, poster, width, height, label } = Astro.props;
     vids.forEach((v) => { near.observe(v); seen.observe(v); });
   };
 
-  // 화면에 보이는 영상은 바로 받기 시작해서 들어오자마자 재생돼요 (정지 이미지는 먼저 떠 있어요).
-  start();
+  // 페이지가 먼저 그려지고 전환이 끝난 뒤에 영상을 받기 시작해요 (그동안 정지 이미지가 떠 있어요).
+  const inTransition = () => { try { return document.documentElement.matches(':active-view-transition'); } catch { return false; } };
+  const go = () => (inTransition() ? requestAnimationFrame(go) : start());
+  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
   addEventListener('pageshow', () => vids.forEach((v) => { if (v.dataset.loaded && v.dataset.visible !== '0') tryPlay(v); }));
 </script>

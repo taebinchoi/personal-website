@@ -43,12 +43,6 @@ const updated = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year:
   {site.verify.naver && <meta name="naver-site-verification" content={site.verify.naver} />}
   <script is:inline>
     try { if (localStorage.getItem('lang') === 'en') document.documentElement.dataset.lang = 'en'; } catch (e) {}
-    try {
-      if (sessionStorage.getItem('wipe') === '1') {
-        sessionStorage.removeItem('wipe');
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('wipe-in');
-      }
-    } catch (e) {}
   </script>
 </head>
 <body>
@@ -68,7 +62,7 @@ const updated = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year:
         <ul>
           {nav.map((n) => (
             <li>
-              <a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>
+              <a href={n.href} data-astro-prefetch="load" aria-current={isActive(n.href) ? 'page' : undefined}>
                 <span class="dot" aria-hidden="true"></span><span class="lb">{n.label}</span>
               </a>
             </li>
@@ -89,7 +83,8 @@ const updated = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year:
         <footer class="foot">
           <span class="foot-meta"><span>© {site.year} {site.name}</span><span class="updated">Updated {updated}</span></span>
           <span class="foot-links">
-            <a class="ul" href={site.links.instagram}>Instagram</a>
+            <a class="ul copy-mail" href={site.links.email} data-copy={site.links.email.replace('mailto:', '')}><span class="cm-label">Email</span><span class="cm-ghost" aria-hidden="true">Copied</span></a>
+            <span class="sr-only" aria-live="polite"></span>
             <a class="ul" href={site.links.github}>GitHub</a>
           </span>
         </footer>
@@ -112,26 +107,27 @@ const updated = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year:
     addEventListener('resize', update);
     update();
 
-    // 페이지 전환: 색 띠가 덮고 지나감
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    // 하단 Email: 누르면 주소 복사 후 잠깐 Copied
+    document.querySelectorAll<HTMLAnchorElement>('.copy-mail').forEach((a) => {
+      const label = a.querySelector<HTMLElement>('.cm-label')!;
+      const live = a.nextElementSibling as HTMLElement | null;
+      let t = 0;
+      a.addEventListener('click', async (e) => {
+        if (!navigator.clipboard) return;
+        e.preventDefault();
+        try { await navigator.clipboard.writeText(a.dataset.copy!); } catch { location.href = a.href; return; }
+        label.textContent = 'Copied';
+        if (live) live.textContent = 'Email address copied';
+        clearTimeout(t);
+        t = window.setTimeout(() => { label.textContent = 'Email'; if (live) live.textContent = ''; }, 1600);
+      });
+    });
+
+    // 페이지 전환은 브라우저 View Transition(global.css)이 처리. 클릭 즉시 배경 셰이더를 쉬게 해서 다음 페이지 로딩에 자리를 내줌
     document.addEventListener('click', (e) => {
       const a = (e.target as HTMLElement).closest('a');
-      if (!a || reduce.matches) return;
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (a.target && a.target !== '_self') return;
-      if (a.hasAttribute('download')) return;
-      const url = new URL(a.href, location.href);
-      if (url.origin !== location.origin) return;
-      if (url.pathname === location.pathname && url.search === location.search) return;
-      if (/\.(pdf|mp4|jpg|png|zip)$/i.test(url.pathname)) return;
-      e.preventDefault();
-      try { sessionStorage.setItem('wipe', '1'); } catch (err) {}
-      document.documentElement.classList.remove('wipe-in');
-      document.documentElement.classList.add('wipe-go');
-      setTimeout(() => { location.href = url.href; }, 300);
-    });
-    addEventListener('pageshow', (e) => {
-      if (e.persisted) document.documentElement.classList.remove('wipe-go', 'wipe-in');
+      if (!a || a.origin !== location.origin || a.pathname === location.pathname) return;
+      (window as any).__calmUntil = performance.now() + 3000;
     });
   </script>
 </body>
@@ -139,15 +135,17 @@ const updated = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year:
 
 <style>
   /* 페이지 전환 띠 */
+  .copy-mail { display: inline-grid; }
+  .copy-mail > span { grid-area: 1 / 1; }
+  .cm-ghost { visibility: hidden; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
   .wipe {
     position: fixed; inset: 0; z-index: 50; pointer-events: none;
     background: linear-gradient(160deg, var(--burgundy), var(--violet) 55%, var(--navy));
     transform: translateX(-101%);
   }
-  :global(html.wipe-go) .wipe { animation: wipe-cover .3s var(--ease-io) forwards; }
-  :global(html.wipe-in) .wipe { transform: none; animation: wipe-leave .45s var(--ease-io) forwards; }
-  @keyframes wipe-cover { from { transform: translateX(-101%); } to { transform: none; } }
-  @keyframes wipe-leave { from { transform: none; } to { transform: translateX(101%); } }
+  :global(html:active-view-transition) .wipe { transform: none; view-transition-name: wipe; }
 
   /* 스크롤 막대 */
   .rail { position: fixed; top: 0; right: 0; bottom: 0; z-index: 40; pointer-events: none; }
