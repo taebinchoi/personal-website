@@ -104,6 +104,8 @@ const bilingual = enParas.length > 0;
     all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 18px;
     font: inherit; font-stretch: 110%; font-weight: 700; font-size: var(--fs-xl); line-height: 1.05; color: var(--fg);
   }
+  /* PC에서는 제목을 조금 작게 (폰은 그대로) */
+  @media (min-width: 900px) { .ptitle { font-size: clamp(32px, 3.7vw, 52px); } }
   .ptitle:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; }
   .lb {
     background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat;
