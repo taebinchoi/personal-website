@@ -2,11 +2,13 @@
 import { Image } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
 import AutoVideo from './AutoVideo.astro';
+import Tx from './Tx.astro';
 
 // Portfolio의 작업과 Notes의 주제가 같이 써요. base: 링크 복사 때 쓸 페이지 주소
+// swipe: true 이면 폰에서 그림을 세로로 쌓지 않고 옆으로 넘겨 봐요 (글이 너무 길어지지 않게)
 // langSwitch: false 이면 이 항목 안의 한국어/영어 토글을 숨겨요 (Notes처럼 페이지 위에서 한꺼번에 바꿀 때)
-interface Props { project: CollectionEntry<'projects'> | CollectionEntry<'topics'>; base?: string; count?: number; langSwitch?: boolean; }
-const { project, base = '/portfolio', count = 0, langSwitch = true } = Astro.props;
+interface Props { project: CollectionEntry<'projects'> | CollectionEntry<'topics'>; base?: string; count?: number; langSwitch?: boolean; swipe?: boolean; }
+const { project, base = '/portfolio', count = 0, langSwitch = true, swipe = false } = Astro.props;
 const d = project.data as CollectionEntry<'topics'>['data'];
 const { Content } = await render(project);
 const id = `detail-${project.id}`;
@@ -39,7 +41,7 @@ const bilingual = enParas.length > 0;
         <div class="side-info">
           {facts.length > 0 && (
             <dl class="facts">
-              {facts.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+              {facts.map(([k, v]) => (<><dt>{k}</dt><dd><Tx t={v!} /></dd></>))}
               {d.site && (<><dt>Site</dt><dd><a class="ul" href={d.site.href} target="_blank" rel="noopener">{d.site.label}</a></dd></>)}
             </dl>
           )}
@@ -63,28 +65,29 @@ const bilingual = enParas.length > 0;
               {d.note.en && <span class="en" lang="en">{d.note.en}</span>}
             </p>
           )}
-          {d.credits && <p class="credits">{d.credits}</p>}
+          {d.credits && <p class="credits"><Tx t={d.credits} /></p>}
           <slot />
           <p class="links">
-            {d.links.map((l) => <a class="ul" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+            {d.links.map((l) => <a class="ul" href={l.href} target="_blank" rel="noopener"><Tx t={l.label} /></a>)}
             <button type="button" class="copy-link ul" data-id={project.id} data-base={base}><span class="cl-label">Copy link</span><span class="cl-done" aria-live="polite"></span></button>
           </p>
         </div>
         {d.stack.length > 0 && (
           <dl class="stack">
-            {d.stack.map((s) => (<div><dt>{s.label}</dt><dd>{s.items}</dd></div>))}
+            {d.stack.map((s) => (<div><dt>{s.label}</dt><dd><Tx t={s.items} /></dd></div>))}
           </dl>
         )}
       </div>
       {d.gallery.length > 0 && (
-        <div class="gallery">
+        <div class:list={['gallery', { swipe }]} role={swipe ? 'group' : undefined} aria-label={swipe ? 'Images' : undefined} tabindex={swipe ? 0 : undefined}>
           {d.gallery.map((g) => (
             <figure class={g.wide ? 'shot wide' : 'shot'}>
               <div class="frame">
-                <Image src={g.src} alt={g.alt} decoding="async" fetchpriority="low" widths={[480, 800, 1200, 1600, 2200]} sizes={g.wide ? '(min-width: 900px) min(1680px, calc(100vw - 340px)), 100vw' : '(min-width: 900px) 40vw, 100vw'} loading="lazy" />
+                <Image src={g.src} alt={g.alt} decoding="async" fetchpriority="low" widths={[480, 800, 1200, 1600, 2200]} sizes={g.wide ? '(min-width: 900px) min(1680px, calc(100vw - 340px)), 100vw' : '(min-width: 900px) 40vw, 100vw'} loading="lazy" class={g.srcEn ? 'ko' : undefined} />
+                {g.srcEn && <Image src={g.srcEn} alt={g.alt} decoding="async" fetchpriority="low" widths={[480, 800, 1200, 1600]} sizes="(min-width: 900px) 40vw, 100vw" loading="lazy" class="en" />}
               </div>
               {g.caption && (
-                <figcaption><span class="cap">{g.caption}</span>{g.credit && <span class="credit">{g.credit}</span>}</figcaption>
+                <figcaption><span class="cap"><Tx t={g.caption} /></span>{g.credit && <span class="credit"><Tx t={g.credit} /></span>}</figcaption>
               )}
             </figure>
           ))}
@@ -139,7 +142,7 @@ const bilingual = enParas.length > 0;
   .text :global(p) { margin: 0; }
   .note { color: var(--fg); }
   .credits { font-size: var(--fs-s); color: var(--fg-3); line-height: 1.6; }
-  .links { display: flex; flex-wrap: wrap; gap: 20px; }
+  .links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
   .links a { color: var(--fg); }
   .copy-link { all: unset; cursor: pointer; color: var(--fg-3); font-size: var(--fs-s); padding: 6px 0; }
   .copy-link:hover { color: var(--fg); }
@@ -171,6 +174,14 @@ const bilingual = enParas.length > 0;
     display: flex; align-items: center; justify-content: center;
   }
   .shot:not(.wide) :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  /* 폰: 그림을 옆으로 넘겨 보기. 다음 그림이 살짝 보여서 넘길 수 있다는 걸 알 수 있어요 */
+  @media (max-width: 699px) {
+    .gallery.swipe { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .gallery.swipe::-webkit-scrollbar { display: none; }
+    .gallery.swipe .shot { flex: 0 0 88%; scroll-snap-align: start; }
+    .gallery.swipe .shot:last-child { scroll-snap-align: end; }
+    .detail:has(+ .swipe) .stack { display: none; }
+  }
   /* 전시 작품 캡션처럼: 제목 한 줄 + 흐린 작은 글씨 */
   .shot figcaption { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: var(--fs-s); line-height: 1.4; }
   .shot .cap { color: var(--fg-2); font-weight: 700; }

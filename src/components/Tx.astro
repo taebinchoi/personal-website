@@ -1,0 +1,6 @@
+---
+// 한 언어만 적힌 글자는 그대로, { ko, en } 으로 적힌 글자는 언어 토글에 맞춰 보여 줘요.
+interface Props { t: string | { ko: string; en: string }; }
+const { t } = Astro.props;
+---
+{typeof t === 'string' ? t : (<><span class="ko" lang="ko">{t.ko}</span><span class="en" lang="en">{t.en}</span></>)}
