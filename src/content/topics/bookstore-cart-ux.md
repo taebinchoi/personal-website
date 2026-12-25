@@ -66,6 +66,7 @@ credits:
 links:
   - label: { ko: "보고서 (PDF)", en: "Report (PDF, Korean)" }
     href: /files/bookstore-cart-ux-report.pdf
+    hrefMobile: /report/bookstore-cart-ux/
   - label: GitHub
     href: https://github.com/taebinchoi/onlinebookstore-ux
 ---

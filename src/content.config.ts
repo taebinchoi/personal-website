@@ -39,7 +39,8 @@ const itemFields = ({ image }: { image: () => any }) =>
       // srcEn: 영어로 볼 때 보여 줄 그림 (선택)
       // caption/credit: 사진 아래 작은 라벨 (전시 작품 캡션처럼 짧게)
       gallery: z.array(z.object({ src: image(), srcEn: image().optional(), alt: z.string(), wide: z.boolean().default(false), caption: text.optional(), credit: text.optional() })).default([]),
-      links: z.array(z.object({ label: text, href: z.string() })).default([]),
+      // hrefMobile: 폰에서만 다른 주소로 열 때 (예: 보고서 보기 페이지)
+      links: z.array(z.object({ label: text, href: z.string(), hrefMobile: z.string().optional() })).default([]),
     });
 
 const projects = defineCollection({

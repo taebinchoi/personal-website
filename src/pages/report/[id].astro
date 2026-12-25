@@ -1,0 +1,62 @@
+---
+// 폰에서 보고서를 볼 때 쓰는 페이지. 오른쪽 위 X를 누르면 보던 글로 돌아가요.
+// 새 보고서: PDF를 쪽마다 webp로 바꿔 public/files/<id>/01.webp ... 로 넣고 아래에 한 줄 추가해요.
+export function getStaticPaths() {
+  const reports = [
+    { id: 'bookstore-cart-ux', title: '온라인 서점 장바구니 UX 개선 연구', pages: 30, width: 1571, height: 2222, pdf: '/files/bookstore-cart-ux-report.pdf', back: '/notes/#bookstore-cart-ux' },
+  ];
+  return reports.map((report) => ({ params: { id: report.id }, props: { report } }));
+}
+const { report: r } = Astro.props;
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101011" />
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href={new URL(r.pdf, Astro.site)} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <title>{r.title} · Taebin Choi</title>
+</head>
+<body>
+  <a class="close" href={r.back} aria-label="닫기">
+    <span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></span>
+  </a>
+  <main>
+    <h1>{r.title}</h1>
+    {Array.from({ length: r.pages }, (_, i) => (
+      <img src={`/files/${r.id}/${String(i + 1).padStart(2, '0')}.webp`} width={r.width} height={r.height} alt={`${i + 1}쪽`} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+    ))}
+    <p><a href={r.pdf}>PDF 원본 열기</a></p>
+  </main>
+</body>
+</html>
+
+<style>
+  html { background: #101011; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; color: #C9C7C1; font: 15px/1.6 system-ui, sans-serif; }
+  h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  main { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  img { display: block; width: 100%; height: auto; background: #fff; }
+  p { margin: 0; padding: 20px 0 calc(28px + env(safe-area-inset-bottom)); text-align: center; }
+  p a { color: #ECEAE4; text-underline-offset: 4px; }
+  /* 누르는 자리는 48px, 보이는 동그라미는 작게 */
+  .close {
+    position: fixed; z-index: 10; top: calc(4px + env(safe-area-inset-top)); right: calc(4px + env(safe-area-inset-right));
+    width: 48px; height: 48px; display: grid; place-items: center; color: #fff; -webkit-tap-highlight-color: transparent;
+  }
+  .close span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(16, 16, 17, .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .close:focus-visible span { outline: 2px solid #A58BE6; outline-offset: 2px; }
+</style>
+
+<script>
+  try { sessionStorage.removeItem('wipe'); } catch {}
+  // 사이트에서 들어왔으면 뒤로 가서 읽던 위치 그대로, 주소로 바로 들어왔으면 해당 글로 이동해요
+  document.querySelector('.close')!.addEventListener('click', (e) => {
+    let inside = false;
+    try { inside = new URL(document.referrer).origin === location.origin; } catch {}
+    if (inside && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+</script>

@@ -68,7 +68,10 @@ const bilingual = enParas.length > 0;
           {d.credits && <p class="credits"><Tx t={d.credits} /></p>}
           <slot />
           <p class="links">
-            {d.links.map((l) => <a class="ul" href={l.href} target="_blank" rel="noopener"><Tx t={l.label} /></a>)}
+            {d.links.map((l) => (<>
+              <a class:list={['ul', { 'pc-only': l.hrefMobile }]} href={l.href} target="_blank" rel="noopener"><Tx t={l.label} /></a>
+              {l.hrefMobile && <a class="ul phone-only" href={l.hrefMobile}><Tx t={l.label} /></a>}
+            </>))}
             <button type="button" class="copy-link ul" data-id={project.id} data-base={base}><span class="cl-label">Copy link</span><span class="cl-done" aria-live="polite"></span></button>
           </p>
         </div>
@@ -146,6 +149,8 @@ const bilingual = enParas.length > 0;
   .credits { font-size: var(--fs-s); color: var(--fg-3); line-height: 1.6; }
   .links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
   .links a { color: var(--fg); }
+  .phone-only { display: none; }
+  @media (max-width: 899px) { .phone-only { display: inline; } .pc-only { display: none; } }
   .copy-link { all: unset; cursor: pointer; color: var(--fg-3); font-size: var(--fs-s); padding: 6px 0; }
   .copy-link:hover { color: var(--fg); }
   .copy-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
@@ -228,7 +233,25 @@ const bilingual = enParas.length > 0;
     setOpen(btn, true);
     requestAnimationFrame(() => art.scrollIntoView({ block: 'start' }));
   };
-  openFromHash();
+  // 폰에서 보고서를 보고 X로 돌아오면 읽던 자리로 바로 가요
+  const POS = 'reportY';
+  const takePos = () => { try { const y = sessionStorage.getItem(POS); sessionStorage.removeItem(POS); return y; } catch { return null; } };
+  document.querySelectorAll<HTMLAnchorElement>('.phone-only').forEach((a) => {
+    a.addEventListener('click', () => { try { sessionStorage.setItem(POS, String(scrollY)); } catch {} });
+  });
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const pos = takePos();
+  const btnBack = pos && nav?.type === 'back_forward'
+    ? document.getElementById(decodeURIComponent(location.hash.slice(1)))?.querySelector<HTMLButtonElement>('.ptitle') : null;
+  if (btnBack) {
+    const drawer = document.getElementById(btnBack.getAttribute('aria-controls')!)!;
+    btnBack.setAttribute('aria-expanded', 'true');
+    drawer.style.transition = 'none';
+    drawer.classList.remove('rest');
+    drawer.classList.add('open');
+    requestAnimationFrame(() => { scrollTo(0, Number(pos)); drawer.style.transition = ''; });
+  } else openFromHash();
+  addEventListener('pageshow', (e) => { if (e.persisted) takePos(); });
   addEventListener('hashchange', openFromHash);
 
   // Esc: 지금 보고 있는(또는 마지막으로 연) 작업을 닫고 제목으로 돌아가요
