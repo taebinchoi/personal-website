@@ -132,7 +132,8 @@ const bilingual = enParas.length > 0;
 
   .side-info { display: flex; flex-direction: column; gap: 28px; }
   /* 정보 목록의 첫 줄이 오른쪽 설명(또는 언어 토글) 첫 줄과 같은 높이에 오도록 줄 간격을 본문과 맞춰요 */
-  .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 24px; align-content: start; line-height: 1.85; }
+  .detail :global(p) { text-wrap: pretty; }
+  .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px clamp(14px, 1.6vw, 24px); align-content: start; line-height: 1.85; }
   dt { color: var(--fg-3); }
   .stack {
     grid-column: 1 / -1; display: grid; gap: 20px 48px;
