@@ -26,18 +26,18 @@ stack:
       ko: 장바구니 화면 시안, A/B 테스트 설계
       en: Cart UI mockups, A/B test plan
 en: |
-  This is a personal study that began when I nearly paid for a book online without noticing a coupon I could have used. Taking Kyobo Book Centre as the case, I asked whether showing coupon savings in the cart would lead more people to start checkout, and designed an experiment to test it.
+  This personal study began when I almost missed a coupon while buying a book online. Using Kyobo Book Centre as a case, I designed cart screens that show coupon savings before checkout and planned an experiment to test whether they lead more people to start checkout.
 
-  Because Kyobo's usage logs are not public, I analyzed the public log of a Google merchandise store in BigQuery. Of 12,545 users who added an item to the cart, only 45% started checkout, the largest drop-off in the purchase process. I also classified 346 app reviews of Kyobo and YES24 and inspected Kyobo's cart and checkout screens. The cart did not show the discount from coupons the user already had.
+  Kyobo's usage logs are not public, so I analyzed the public log of the Google Merchandise Store in BigQuery. Only 45% of the 12,545 users who added an item to their cart started checkout, making this the largest drop-off in the purchase process. To look for the causes, I classified 346 app reviews of Kyobo and YES24 and inspected Kyobo's cart and checkout screens. The cart did not show discounts from coupons users already had.
 
-  From these findings I designed three carts. The first shows the price with the user's own coupon applied. The second also compares coupons not yet claimed and points to the largest discount. The third shows how the discount grows with the order amount.
+  Based on these findings, I designed three versions of the cart. The first shows the price after applying a coupon the user already has. The second also considers unclaimed coupons and recommends the one with the largest discount. The third shows how the discount increases with the order total.
 
-  Since I could not run the experiment on real users, I used Monte Carlo simulation to estimate profit and the sample size needed. If the checkout-start rate rises by 2 percentage points, profit increases by about 4% with the first design compared with the current cart, but falls by about 2% with the second compared with the first, because it costs more in discounts. I therefore proposed testing the first design first. The size of the rise is an assumption based on earlier studies, so the actual effect still has to be confirmed with an A/B test.
+  An experiment with real users was not possible, so I used Monte Carlo simulation to estimate the profit from each design and the sample size an experiment would need. Assuming the share of users who start checkout rises by 2 percentage points, the first design raised profit by about 4% over the current cart. The second design, with its higher discount costs, earned about 2% less than the first. I recommended testing the first design before the others, since it adds almost no discount cost. The size of this rise is an assumption based on earlier studies, and an A/B test is needed to measure the actual effect.
 gallery:
   - src: ./bookstore-cart-ux/funnel-ko.png
     srcEn: ./bookstore-cart-ux/funnel-en.png
     alt: 구매 단계별 이용자 수 막대그래프. 장바구니 담기 12,545명, 결제 시작 5,657명(45%), 결제 정보 입력 3,655명(65%), 구매 2,915명(80%).
-    caption: { ko: "구매 단계별 이용자 수", en: "Purchase Funnel, Users per Step" }
+    caption: { ko: "구매 단계별 이용자 수", en: "Users at Each Purchase Step" }
     credit: { ko: "GA4 공개 샘플", en: "GA4 public sample" }
   - src: ./bookstore-cart-ux/simulation-ko.png
     srcEn: ./bookstore-cart-ux/simulation-en.png
@@ -50,15 +50,15 @@ gallery:
     credit: { ko: "단순화하여 재구성", en: "Simplified reconstruction" }
   - src: ./bookstore-cart-ux/cart-1.png
     alt: 1차 화면. 결제 예정 금액 아래에 보유 쿠폰을 적용한 금액 35,220원을 표시했다.
-    caption: { ko: "1차 화면, 보유 쿠폰 적용 금액", en: "1st Design, Price with Own Coupon" }
+    caption: { ko: "1차 화면, 보유 쿠폰을 적용한 금액", en: "1st Design, Price After Coupon" }
     credit: { ko: "시안", en: "Mockup" }
   - src: ./bookstore-cart-ux/cart-2.png
     alt: 2차 화면. 보유 쿠폰 적용 금액과 함께 받으면 2,000원 더 할인되는 쿠폰과 받기 버튼을 표시했다.
-    caption: { ko: "2차 화면, 할인이 가장 큰 쿠폰 안내", en: "2nd Design, Largest Available Coupon" }
+    caption: { ko: "2차 화면, 할인이 가장 큰 쿠폰 안내", en: "2nd Design, Largest Discount Available" }
     credit: { ko: "시안", en: "Mockup" }
   - src: ./bookstore-cart-ux/cart-3.png
     alt: 3차 화면. 주문 금액에 따른 할인 단계 막대와 추가할 책, 하단에 고정된 결제 금액을 표시했다.
-    caption: { ko: "3차 화면, 할인 단계 표시", en: "3rd Design, Discount Steps" }
+    caption: { ko: "3차 화면, 할인 단계 표시", en: "3rd Design, Discount by Order Total" }
     credit: { ko: "시안", en: "Mockup" }
 credits:
   ko: "자료: Google Analytics 4 공개 샘플(BigQuery), App Store·Google Play 앱 리뷰, 교보문고 2025년 감사보고서(DART)"
@@ -71,10 +71,10 @@ links:
     href: https://github.com/taebinchoi/onlinebookstore-ux
 ---
 
-온라인 서점에서 책을 사다가 쓸 수 있는 쿠폰을 놓치고 결제할 뻔한 경험에서 시작한 개인 연구이다. 교보문고를 대상으로, 쿠폰 할인을 장바구니에서 미리 보여주면 결제를 시작하는 사람이 늘어날지 살펴보고 이를 검증할 실험을 설계했다.
+온라인 서점에서 책을 사다가 쿠폰을 쓰지 못하고 결제할 뻔한 경험에서 시작한 개인 연구이다. 교보문고를 대상으로 쿠폰 할인을 장바구니에서 미리 보여주는 화면을 설계하고, 이 화면을 보면 결제를 시작하는 이용자가 늘어나는지 검증할 실험을 계획했다.
 
-교보문고의 이용 기록은 공개되어 있지 않아, Google 굿즈 쇼핑몰의 공개 로그를 BigQuery로 분석했다. 장바구니에 상품을 담은 12,545명 중 45%만 결제를 시작해, 구매 과정 중 이 구간의 이탈이 가장 많았다. 교보문고와 예스24의 앱 리뷰 346개를 분류하고 교보문고의 장바구니와 결제 화면도 점검했는데, 장바구니에는 이미 가지고 있는 쿠폰의 할인이 표시되지 않았다.
+교보문고의 이용 기록은 공개되어 있지 않아 Google 굿즈 쇼핑몰의 공개 로그를 BigQuery로 분석했다. 장바구니에 상품을 담은 이용자 12,545명 중 45%만 결제를 시작했으며, 구매 과정에서 이 구간의 이탈이 가장 많았다. 이탈의 원인을 찾기 위해 교보문고와 예스24의 앱 리뷰 346개를 분류하고 교보문고의 장바구니와 결제 화면을 점검했다. 교보문고 장바구니에는 보유 쿠폰의 할인이 표시되지 않았다.
 
-이 결과를 바탕으로 장바구니 화면 세 가지를 설계했다. 1차 화면은 보유 쿠폰을 적용한 금액을 보여준다. 2차 화면은 아직 받지 않은 쿠폰까지 비교해 할인이 가장 큰 쿠폰을 안내하고, 3차 화면은 주문 금액에 따라 할인이 커지는 단계를 보여준다.
+분석 결과를 바탕으로 장바구니 화면 세 가지를 설계했다. 1차 화면은 보유 쿠폰을 적용한 금액을 보여준다. 2차 화면은 아직 받지 않은 쿠폰까지 비교해 할인이 가장 큰 쿠폰을 안내한다. 3차 화면은 주문 금액에 따라 할인이 커지는 단계를 보여준다.
 
-실제 이용자를 대상으로 실험할 수는 없어, 몬테카를로 시뮬레이션으로 이익의 변화와 실험에 필요한 인원을 계산했다. 결제 시작 비율이 2%p 오르면 1차 화면의 이익은 현재 화면보다 약 4% 늘어난다. 반면 2차 화면은 할인 비용이 더 들어 1차 화면보다 이익이 약 2% 줄어든다. 그래서 1차 화면부터 실험하는 순서를 제안했다. 상승 폭은 선행 연구를 참고해 가정한 값이므로, 실제 효과는 A/B 테스트로 확인해야 한다.
+실제 이용자를 대상으로 실험할 수 없어 몬테카를로 시뮬레이션으로 화면별 이익과 실험에 필요한 인원을 계산했다. 결제 시작 비율이 2%p 상승한다고 가정했을 때 1차 화면의 이익은 현재 화면보다 약 4% 증가했고, 2차 화면의 이익은 할인 비용이 늘어 1차 화면보다 약 2% 감소했다. 할인 비용이 거의 늘지 않는 1차 화면을 가장 먼저 실험할 것을 제안했다. 상승 폭은 선행 연구를 참고해 가정한 값이므로 실제 효과는 A/B 테스트로 확인해야 한다.
